@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire avec Chronomètre</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .timer-display {
+            text-align: center;
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .result {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Formulaire d'information</h1>
+        
+        <div class="timer-display">
+            Temps écoulé : <span id="timer">0</span> secondes
+        </div>
+
+        <form id="monFormulaire">
+            <div class="form-group">
+                <label for="nom">Nom complet *</label>
+                <input type="text" id="nom" name="nom" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telephone">Téléphone</label>
+                <input type="tel" id="telephone" name="telephone">
+            </div>
+
+            <div class="form-group">
+                <label for="pays">Pays</label>
+                <select id="pays" name="pays">
+                    <option value="">Sélectionnez un pays</option>
+                    <option value="fr">France</option>
+                    <option value="ma">Maroc</option>
+                    <option value="ca">Canada</option>
+                    <option value="be">Belgique</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea id="message" name="message" rows="4" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="newsletter" id="newsletter">
+                    S'abonner à la newsletter
+                </label>
+            </div>
+
+            <button type="submit">Soumettre le formulaire</button>
+        </form>
+
+        <div id="resultat" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Variables pour le chronomètre
+        let startTime;
+        let timerInterval;
+        let timerStarted = false;
+
+        // Éléments du DOM
+        const formulaire = document.getElementById('monFormulaire');
+        const timerDisplay = document.getElementById('timer');
+        const resultatDiv = document.getElementById('resultat');
+        const champsFormulaire = document.querySelectorAll('input, textarea, select');
+
+        // Démarrer le chronomètre au premier interaction avec le formulaire
+        function demarrerChronometre() {
+            if (!timerStarted) {
+                startTime = new Date();
+                timerStarted = true;
+                
+                // Mettre à jour le timer chaque seconde
+                timerInterval = setInterval(function() {
+                    const tempsEcoule = Math.floor((new Date() - startTime) / 1000);
+                    timerDisplay.textContent = tempsEcoule;
+                }, 1000);
+            }
+        }
+
+        // Événement pour démarrer le timer au premier interaction
+        champsFormulaire.forEach(champ => {
+            champ.addEventListener('focus', demarrerChronometre);
+            champ.addEventListener('input', demarrerChronometre);
+        });
+
+        // Gestion de la soumission du formulaire
+        formulaire.addEventListener('submit', function(e) {
+            e.preventDefault(); // Empêcher l'envoi réel pour cet exemple
+
+            // Arrêter le chronomètre
+            clearInterval(timerInterval);
+            
+            // Calculer le temps final
+            const endTime = new Date();
+            const tempsTotal = Math.floor((endTime - startTime) / 1000);
+
+            // Afficher le résultat
+            resultatDiv.style.display = 'block';
+            resultatDiv.textContent = `✅ Formulaire soumis ! Temps de remplissage : ${tempsTotal} secondes`;
+
+            // Optionnel : Réinitialiser après 5 secondes
+            setTimeout(function() {
+                formulaire.reset();
+                resultatDiv.style.display = 'none';
+                timerStarted = false;
+                timerDisplay.textContent = '0';
+            }, 5000);
+        });
+
+        // Optionnel : Afficher un message si l'utilisateur essaie de quitter la page
+        window.addEventListener('beforeunload', function(e) {
+            if (timerStarted) {
+                e.preventDefault();
+                e.returnValue = 'Vous avez un formulaire en cours de remplissage. Êtes-vous sûr de vouloir quitter ?';
+            }
+        });
+    </script>
+</body>
+</html>
